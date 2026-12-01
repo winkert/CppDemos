@@ -1,8 +1,6 @@
-﻿using System;
+﻿using Silk.NET.OpenGL;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TRW.Games.Pong.UI
 {
@@ -32,6 +30,12 @@ namespace TRW.Games.Pong.UI
             Text = text;
             OnClick = onClick;
             State = ButtonState.Normal;
+
+            Indices =
+            [
+                0, 1, 2, // First triangle
+                2, 3, 0  // Second triangle
+            ];
         }
         internal float X, Y, Width, Height;
         internal string Text;
@@ -61,6 +65,20 @@ namespace TRW.Games.Pong.UI
             }
         }
 
+        internal float[] FontColor =>
+        [
+            0f, 0.1f, 0.1f
+        ];
+
+        internal float[] Vertices =>
+        [
+            0f, 0f,
+            1f, 0f,
+            1f, 1f,
+            0f, 1f
+        ];
+        internal uint[] Indices;
+
         internal (float R, float G, float B) GetColor()
         {
             return State switch
@@ -70,6 +88,12 @@ namespace TRW.Games.Pong.UI
                 ButtonState.Pressed => (0.59f, 0.59f, 0.59f),
                 _ => (0.8f, 0.8f, 0.8f)
             };
+        }
+
+        internal void Render(GL glContext, uint shaderProgram, uint vao, (int Width, int Height) windowSize)
+        {
+            GLHelper.DrawQuad(glContext, shaderProgram, vao, X, Y, Width, Height, GetColor(), windowSize);
+            GLHelper.DrawText(glContext, shaderProgram, Text, "Verdana", 1f, X + Width / 2, Y + Height / 2, (FontColor[0], FontColor[1], FontColor[2]), Width, Height, windowSize);
         }
 
         internal bool Contains(float mx, float my)

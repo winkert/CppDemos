@@ -15,8 +15,8 @@ namespace TRW.Games.Pong
 {
     public static class Program
     {
-        const int Width = 800;
-        const int Height = 600;
+        const int Width = 1024;
+        const int Height = 768;
 
         static Screen currentScreen;
         static Screen mainMenuScreen;
@@ -27,9 +27,6 @@ namespace TRW.Games.Pong
         static IKeyboard Keyboard;
 
         internal static uint UIShaderProgram;
-        internal static uint Vbo;
-        internal static uint Ebo;
-        internal static uint QuadVao;
         internal static uint UScreenSizeLoc;
         internal static uint UPositionLoc;
         internal static uint USizeLoc;
@@ -128,20 +125,10 @@ namespace TRW.Games.Pong
 
         static unsafe void InitGLResources()
         {
-            QuadVao = GLHelper.CreateQuadVao(GlContext);
             UIShaderProgram = GLHelper.CreateShaderProgram(GlContext);
-
-            //Tell opengl how to give the data to the shaders.
-            GlContext.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 3 * sizeof(float), null);
-            GlContext.EnableVertexAttribArray(0);
 
             DebugGLState("After creating GL resources");
 
-            Console.WriteLine($"Created VAO: {QuadVao}, Program: {UIShaderProgram}");
-
-            // Verify VAO is valid
-            if (QuadVao == 0)
-                Console.WriteLine("ERROR: QuadVao is 0!");
             if (UIShaderProgram == 0)
                 Console.WriteLine("ERROR: UIShaderProgram is 0!");
 
@@ -175,15 +162,6 @@ namespace TRW.Games.Pong
                 {
                     btn.State = ButtonState.Normal;
                 }
-            }
-        }
-
-        static void DrawUI()
-        {
-            foreach (var btn in currentScreen.Buttons)
-            {
-                Console.WriteLine($"Drawing button: {btn.Text} at ({btn.X}, {btn.Y}) with state {btn.State}");
-                DrawButton(btn);
             }
         }
 
@@ -221,15 +199,6 @@ namespace TRW.Games.Pong
         }
         #endregion
 
-        #region Rendering
-        static void DrawButton(UI.Button btn)
-        {
-            Console.WriteLine($"About to draw: VAO={QuadVao}, Program={UIShaderProgram}\r\nColor: ({btn.R}, {btn.G}, {btn.B}) Location: {btn.X}, {btn.Y}");
-            GLHelper.DrawQuad(GlContext, UIShaderProgram, QuadVao, btn.X, btn.Y, btn.Width, btn.Height, btn.GetColor(), (Width, Height));
-        }
-
-        #endregion
-
         #region Window Events
         private static void Pong_Update(double obj)
         {
@@ -237,15 +206,39 @@ namespace TRW.Games.Pong
         }
         private static void Pong_Render(double obj)
         {
+            /*
+             * RENDER in OPENGL
+             * Clear current screen
+             * SET PROGRAM
+             * USE PROGRAM
+             * FOREACH UI ELEMENT
+             *  (Ensure UNIFORMS and attributes are set)
+             *  BIND VAO
+             *  DRAW ARRAYS
+             * 
+             */
+
             GlContext.ClearColor(0.15f, 0.25f, 0.30f, 1.0f);
             GlContext.Clear((uint)ClearBufferMask.ColorBufferBit);
 
-            GlContext.BindVertexArray(QuadVao);
-            GlContext.UseProgram(UIShaderProgram);
+            /* TEST RED TRIANGLE
+            *  uint quad = GLHelper.CreateQuadVao(GlContext, [0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f], [ 0, 1, 2, 2, 3, 0 ]);
+            *  GLHelper.DrawQuad(GlContext, UIShaderProgram, quad, 100f, 100f, 200, 100, (1f, 0f, 0f), (Width, Height));
+            */
 
-            SetUniformLocations();
+            foreach (var btn in currentScreen.Buttons)
+            {
+                // create VAO for this button
+                uint quadVao = GLHelper.CreateQuadVao(GlContext, btn.Vertices, btn.Indices);
+                Console.WriteLine($"Created VAO: {quadVao}, Program: {UIShaderProgram}");
 
-            DrawUI();
+                // Verify VAO is valid
+                if (quadVao == 0)
+                    Console.WriteLine("ERROR: QuadVao is 0!");
+
+                Console.WriteLine($"Drawing button: {btn.Text} at ({btn.X}, {btn.Y}) with state {btn.State}");
+                btn.Render(GlContext, UIShaderProgram, quadVao, (Width, Height));
+            }
         }
 
         private static void Pong_Load()
@@ -265,7 +258,6 @@ namespace TRW.Games.Pong
 
 
             Console.WriteLine($"Shader Program: {UIShaderProgram}");
-            Console.WriteLine($"Quad VAO: {QuadVao}");
             Console.WriteLine($"Viewport: 0,0,{PongWindow.Size.X},{PongWindow.Size.Y}");
 
             GlContext.GetProgram(UIShaderProgram, ProgramPropertyARB.LinkStatus, out int linkStatus);
