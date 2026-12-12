@@ -65,10 +65,21 @@ namespace TRW.Games.Pong.UI
             }
         }
 
-        internal float[] FontColor =>
-        [
-            0f, 0.1f, 0.1f
-        ];
+        private float[] _fontColor = [0f, 0.1f, 0.1f ];
+
+        internal float[] FontColor
+        {
+            get
+            {
+                return _fontColor;
+            }
+            set
+            {
+                if (value.Length != 3)
+                    throw new ArgumentException("FontColor must be an array of 3 floats representing RGB values.");
+                _fontColor = value;
+            }
+        }
 
         internal float[] Vertices =>
         [

@@ -221,10 +221,12 @@ namespace TRW.Games.Pong
             GlContext.ClearColor(0.15f, 0.25f, 0.30f, 1.0f);
             GlContext.Clear((uint)ClearBufferMask.ColorBufferBit);
 
-            /* TEST RED TRIANGLE
-            *  uint quad = GLHelper.CreateQuadVao(GlContext, [0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f], [ 0, 1, 2, 2, 3, 0 ]);
-            *  GLHelper.DrawQuad(GlContext, UIShaderProgram, quad, 100f, 100f, 200, 100, (1f, 0f, 0f), (Width, Height));
-            */
+            /* TEST RED TRIANGLE */
+            uint quad = GLHelper.CreateQuadVao(GlContext, [0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f], [ 0, 1, 2, 2, 3, 0 ]);
+            GLHelper.DrawQuad(GlContext, UIShaderProgram, quad, 100f, 100f, 200, 100, (1f, 0f, 0f), (Width, Height));
+            GLHelper.DrawText(GlContext, UIShaderProgram, "Hello World", "Verdana", 24f, 200f, 200f, (1f, 1f, 1f), 400f, 100f, (Width, Height));
+            return;
+            /**/
 
             foreach (var btn in currentScreen.Buttons)
             {

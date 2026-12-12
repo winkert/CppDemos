@@ -7,12 +7,17 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <None Remove="Images\PongBall.gif" />
-    <None Remove="Images\PongPaddle.gif" />
+    <Compile Remove="Images\**" />
+    <EmbeddedResource Remove="Images\**" />
+    <None Remove="Images\**" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Images\PongBall.gif" />
-    <EmbeddedResource Include="Images\PongPaddle.gif" />
+    <None Remove="Includes\Images\PongBall.gif" />
+    <None Remove="Includes\Images\PongPaddle.gif" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Includes\Images\PongBall.gif" />
+    <EmbeddedResource Include="Includes\Images\PongPaddle.gif" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Silk.NET.Input" Version="2.23.0" />
